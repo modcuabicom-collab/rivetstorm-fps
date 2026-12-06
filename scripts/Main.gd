@@ -428,7 +428,6 @@ func _on_online_remote_shoot(data: Dictionary) -> void:
 	var f := Vector3(float(data.get("fx", 0.0)), float(data.get("fy", 1.5)), float(data.get("fz", 0.0)))
 	var t := Vector3(float(data.get("tx", 0.0)), float(data.get("ty", 1.5)), float(data.get("tz", 0.0)))
 	VFX.spawn_tracer(fx_node, f, t)
-	AudioManager.play("shot", f.distance_to(player.global_position))
 
 func _on_online_damage_received(from_id: String, dmg: float, src_pos: Vector3) -> void:
 	if not player.alive:
