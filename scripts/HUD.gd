@@ -487,6 +487,79 @@ func _build_info_modal() -> void:
 	modal_panel.visible = false
 	root_ctrl.add_child(modal_panel)
 
+func toggle_inventory() -> bool:
+	if modal_panel.visible:
+		modal_panel.visible = false
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+		return false
+	open_inventory()
+	return true
+
+func open_inventory() -> void:
+	for c in modal_panel.get_children():
+		c.queue_free()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(540, 0)
+	card.add_theme_stylebox_override("panel", _style_panel(Color(0.08, 0.07, 0.09, 0.95)))
+	modal_panel.add_child(card)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	card.add_child(vb)
+
+	var st := GameState.gun_stats()
+	var hdr := Label.new()
+	hdr.text = "ENVANTER (B)   |   SCRAP: %d" % int(GameState.run.get("scrap", 0))
+	hdr.add_theme_font_size_override("font_size", 20)
+	hdr.add_theme_color_override("font_color", Color("#ffb84d"))
+	vb.add_child(hdr)
+
+	var p_info := Label.new()
+	var hp_v := ceili(player_ref.hp) if is_instance_valid(player_ref) else 100
+	var ar_v := ceili(player_ref.armor) if is_instance_valid(player_ref) else 25
+	var am_v := player_ref.ammo if is_instance_valid(player_ref) else int(st.mag)
+	var nd_v := player_ref.nades if is_instance_valid(player_ref) else int(st.nades)
+	p_info.text = "Silah: HAIL-9 LMG (%d / %d)  |  Hasar: %.1f  |  Hız: %.1f/s\nCan: %d/100  |  Zırh: %d/%d  |  El Bombası: %d" % [
+		am_v, int(st.mag), float(st.dmg), float(st.rate), hp_v, ar_v, int(st.armor), nd_v
+	]
+	p_info.add_theme_color_override("font_color", Color(0.88, 0.86, 0.82))
+	vb.add_child(p_info)
+
+	for u in GameState.UPGRADES:
+		var id: String = u.id
+		var lvl: int = GameState.run.up[id]
+		var max_l: int = u.max
+		var cost := GameState.up_cost(id, lvl) if lvl < max_l else 0
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		vb.add_child(row)
+
+		var lbl := Label.new()
+		lbl.text = "%s (Lv %d/%d) — %s" % [u.name, lvl, max_l, GameState.up_info(id, lvl)]
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(lbl)
+
+		if NetManager.current_room.is_empty():
+			var btn := _mk_btn("MAX" if lvl >= max_l else "%d SCRAP" % cost, lvl < max_l and int(GameState.run.scrap) >= cost)
+			btn.custom_minimum_size = Vector2(120, 32)
+			btn.disabled = (lvl >= max_l or int(GameState.run.scrap) < cost)
+			btn.pressed.connect(func():
+				if int(GameState.run.scrap) >= cost and GameState.run.up[id] < max_l:
+					GameState.run.scrap -= cost
+					GameState.run.up[id] += 1
+					AudioManager.play("pickup")
+					open_inventory()
+			)
+			row.add_child(btn)
+
+	var close := _mk_btn("Kapat (B)", true)
+	close.pressed.connect(func(): toggle_inventory())
+	vb.add_child(close)
+	modal_panel.visible = true
+
 func _open_info(title_txt: String, body_txt: String) -> void:
 	for c in modal_panel.get_children():
 		c.queue_free()

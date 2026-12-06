@@ -79,6 +79,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_fullscreen"):
 		var mode := DisplayServer.window_get_mode()
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	elif event.is_action_pressed("toggle_inventory") and GameState.screen == "play" and not GameState.paused:
+		hud.toggle_inventory()
 	elif event.is_action_pressed("pause_game") and GameState.screen == "play":
 		if GameState.run.state in ["intro", "fight", "clear"]:
 			_toggle_pause(not GameState.paused)
