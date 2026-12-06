@@ -18,17 +18,24 @@ var connecting := false
 var my_id := ""
 var my_team := 0
 var current_room := ""
-var server_url := "wss://rivetstorm-fps.onrender.com"
+const DEFAULT_SERVER_URL := "wss://rivetstorm-fps.onrender.com"
+var server_url := DEFAULT_SERVER_URL
 var my_nick := "Soldier"
 
 var _state_timer := 0.0
 
-func connect_server(url: String, nick: String) -> void:
+func connect_server(url: String = DEFAULT_SERVER_URL, nick: String = "") -> void:
 	ws = WebSocketPeer.new()
-	server_url = url.strip_edges()
-	if not server_url.begins_with("ws://") and not server_url.begins_with("wss://"):
-		server_url = "wss://" + server_url
-	my_nick = nick.strip_edges() if not nick.strip_edges().is_empty() else "Soldier"
+	var clean_url := url.strip_edges().trim_suffix("/")
+	if clean_url.begins_with("https://"):
+		clean_url = "wss://" + clean_url.substr(8)
+	elif clean_url.begins_with("http://"):
+		clean_url = "ws://" + clean_url.substr(7)
+	elif not clean_url.begins_with("ws://") and not clean_url.begins_with("wss://"):
+		clean_url = "wss://" + clean_url
+	server_url = clean_url
+	if not nick.strip_edges().is_empty():
+		my_nick = nick.strip_edges()
 	var err := ws.connect_to_url(server_url)
 	if err != OK:
 		connecting = false

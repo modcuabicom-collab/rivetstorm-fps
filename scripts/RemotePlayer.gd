@@ -26,6 +26,12 @@ func setup(info: Dictionary) -> void:
 	ModelUtils.tint_meshes(model, team_col, 0.45, 0.5)
 	add_child(model)
 
+	# HAIL-9 LMG in the remote player's hands
+	var gun := ModelUtils.fit_glb("res://assets/models/belt-fed-machine-gun.glb", Vector3(0.24, 0.28, 0.95), true)
+	gun.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	gun.position = Vector3(0.28, 1.24, -0.32)
+	add_child(gun)
+
 	name_label = Label3D.new()
 	name_label.text = "[RED] %s" % nick if team == 0 else "[BLUE] %s" % nick
 	name_label.modulate = Color("#ff7060") if team == 0 else Color("#60b8ff")

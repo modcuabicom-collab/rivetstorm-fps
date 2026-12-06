@@ -627,50 +627,14 @@ func _open_online_lobby() -> void:
 	)
 	nick_row.add_child(nick_in)
 
-	var conn_row := HBoxContainer.new()
-	conn_row.add_theme_constant_override("separation", 8)
-	vb.add_child(conn_row)
-
-	var url_in := LineEdit.new()
-	url_in.text = NetManager.server_url
-	url_in.placeholder_text = "wss://your-app.onrender.com"
-	url_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	conn_row.add_child(url_in)
-
-	var conn_btn := _mk_btn("Connect", true)
-	conn_btn.custom_minimum_size = Vector2(110, 36)
-	conn_btn.pressed.connect(func():
-		_lobby_status_lbl.text = "Connecting..."
-		NetManager.connect_server(url_in.text, nick_in.text)
-		GameState.add_server_url(NetManager.server_url)
-	)
-	conn_row.add_child(conn_btn)
-
-	# Quick-pick Saved / Open Servers
-	var srv_row := HBoxContainer.new()
-	srv_row.add_theme_constant_override("separation", 6)
-	vb.add_child(srv_row)
-	var srv_lbl := Label.new()
-	srv_lbl.text = "Sunucular:"
-	srv_lbl.add_theme_font_size_override("font_size", 13)
-	srv_row.add_child(srv_lbl)
-	for s_url in GameState.save.get("servers", ["ws://localhost:8080"]):
-		var u_str: String = str(s_url)
-		var sb := _mk_btn(u_str.replace("wss://", "").replace("ws://", ""), false)
-		sb.custom_minimum_size = Vector2(0, 28)
-		sb.add_theme_font_size_override("font_size", 12)
-		sb.pressed.connect(func():
-			url_in.text = u_str
-			_lobby_status_lbl.text = "Connecting to " + u_str + "..."
-			NetManager.connect_server(u_str, nick_in.text)
-		)
-		srv_row.add_child(sb)
-
 	_lobby_status_lbl = Label.new()
-	_lobby_status_lbl.text = "Connected" if NetManager.connected else "Enter Render wss:// URL (or ws://localhost:8080) and click Connect"
+	_lobby_status_lbl.text = "Sunucuya bağlandı. Oda seçin veya kurun." if NetManager.connected else "Sunucuya bağlanılıyor..."
 	_lobby_status_lbl.add_theme_font_size_override("font_size", 13)
 	_lobby_status_lbl.add_theme_color_override("font_color", Color(0.75, 0.85, 0.95))
 	vb.add_child(_lobby_status_lbl)
+
+	if not NetManager.connected and not NetManager.connecting:
+		NetManager.connect_server(NetManager.DEFAULT_SERVER_URL, NetManager.my_nick)
 
 	var create_row := HBoxContainer.new()
 	create_row.add_theme_constant_override("separation", 8)
