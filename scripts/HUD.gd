@@ -324,6 +324,12 @@ func _build_main_menu() -> void:
 	menu_best_lbl.add_theme_color_override("font_color", Color(0.75, 0.72, 0.7))
 	vb.add_child(menu_best_lbl)
 
+	var credit_lbl := Label.new()
+	credit_lbl.text = "3D models by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+	credit_lbl.add_theme_font_size_override("font_size", 11)
+	credit_lbl.add_theme_color_override("font_color", Color(0.6, 0.58, 0.56))
+	vb.add_child(credit_lbl)
+
 func _build_armory() -> void:
 	armory_panel = CenterContainer.new()
 	armory_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
