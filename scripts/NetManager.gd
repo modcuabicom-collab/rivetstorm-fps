@@ -11,6 +11,7 @@ signal player_state(data: Dictionary)
 signal remote_shoot(data: Dictionary)
 signal damage_received(from_id: String, dmg: float, src_pos: Vector3)
 signal score_updated(red: int, blue: int, killer: String, victim: String, killer_nick: String, victim_nick: String)
+signal team_changed(id: String, team: int)
 
 var ws := WebSocketPeer.new()
 var connected := false
@@ -122,6 +123,14 @@ func send_kill(killer_id: String) -> void:
 		return
 	_send({"t": "kill", "killer": killer_id})
 
+func switch_team(target_team: int = -1) -> void:
+	if not connected or current_room.is_empty():
+		return
+	var obj := {"t": "team"}
+	if target_team == 0 or target_team == 1:
+		obj["team"] = target_team
+	_send(obj)
+
 func _handle_msg(m: Dictionary) -> void:
 	var t: String = str(m.get("t", ""))
 	match t:
@@ -167,5 +176,7 @@ func _handle_msg(m: Dictionary) -> void:
 				str(m.get("killerNick", "")),
 				str(m.get("victimNick", ""))
 			)
+		"team":
+			team_changed.emit(str(m.get("id", "")), int(m.get("team", 0)))
 		"err":
 			connection_error.emit(str(m.get("msg", "Server error")))

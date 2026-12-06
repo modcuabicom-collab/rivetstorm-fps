@@ -54,6 +54,7 @@ func _ready() -> void:
 	NetManager.remote_shoot.connect(_on_online_remote_shoot)
 	NetManager.damage_received.connect(_on_online_damage_received)
 	NetManager.score_updated.connect(_on_online_score_updated)
+	NetManager.team_changed.connect(_on_online_team_changed)
 
 	menu_cam = Camera3D.new()
 	menu_cam.current = true
@@ -81,6 +82,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	elif event.is_action_pressed("toggle_inventory") and GameState.screen == "play" and not GameState.paused:
 		hud.toggle_inventory()
+	elif event.is_action_pressed("switch_team") and GameState.screen == "play" and not GameState.paused and online_mode:
+		NetManager.switch_team()
 	elif event.is_action_pressed("pause_game") and GameState.screen == "play":
 		if GameState.run.state in ["intro", "fight", "clear"]:
 			_toggle_pause(not GameState.paused)
@@ -444,3 +447,13 @@ func _on_online_score_updated(red: int, blue: int, killer: String, victim: Strin
 		hud.show_banner("ÖLDÜRDÜN!", "%s elendi" % vn, 1.8)
 	elif victim == NetManager.my_id:
 		hud.show_banner("ELENDİN", "%s tarafından vuruldun (3s)" % kn, 2.5)
+
+func _on_online_team_changed(pid: String, new_team: int) -> void:
+	if pid == NetManager.my_id:
+		NetManager.my_team = new_team
+		_respawn_online()
+		hud.show_banner("TAKIM DEĞİŞTİ", "TEAM RED" if new_team == 0 else "TEAM BLUE", 1.8)
+	elif remote_players.has(pid):
+		var rp: RemotePlayer = remote_players[pid]
+		if is_instance_valid(rp):
+			rp.set_team(new_team)

@@ -877,7 +877,7 @@ func _process(delta: float) -> void:
 	if not NetManager.current_room.is_empty():
 		wave_lbl.text = "TEAM RED" if NetManager.my_team == 0 else "TEAM BLUE"
 		wave_lbl.add_theme_color_override("font_color", Color("#ff5b4d") if NetManager.my_team == 0 else Color("#55b8ff"))
-		left_lbl.text = "4v4 Online · %s" % NetManager.current_room
+		left_lbl.text = "[T] Takım Değiştir · %s" % NetManager.current_room
 	else:
 		wave_lbl.text = "WAVE %02d" % maxi(1, r.wave)
 		wave_lbl.add_theme_color_override("font_color", Color("#ffb84d"))

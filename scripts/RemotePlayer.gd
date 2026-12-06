@@ -9,6 +9,7 @@ var hp := 100.0
 var target_pos := Vector3.ZERO
 var target_yaw := 0.0
 var name_label: Label3D
+var body_model: Node3D
 
 func setup(info: Dictionary) -> void:
 	peer_id = str(info.get("id", ""))
@@ -20,12 +21,12 @@ func setup(info: Dictionary) -> void:
 	position = target_pos
 	rotation.y = target_yaw
 
-	var model := ModelUtils.fit_glb("res://assets/models/humanoid-robot.glb", Vector3(1.0, 1.9, 0.8), true)
-	model.rotation_degrees.y = 180.0
+	body_model = ModelUtils.fit_glb("res://assets/models/humanoid-robot.glb", Vector3(1.0, 1.9, 0.8), true)
+	body_model.rotation_degrees.y = 180.0
 	var team_col := Color("#e03c2c") if team == 0 else Color("#2c82e0")
-	ModelUtils.tint_meshes(model, team_col, 0.45, 0.5)
-	_pose_arms_for_gun(model)
-	add_child(model)
+	ModelUtils.tint_meshes(body_model, team_col, 0.45, 0.5)
+	_pose_arms_for_gun(body_model)
+	add_child(body_model)
 
 	# HAIL-9 LMG clearly held in front of the robot's raised arms
 	var gun := ModelUtils.fit_glb("res://assets/models/belt-fed-machine-gun.glb", Vector3(0.24, 0.34, 1.15), false)
@@ -83,6 +84,15 @@ func _pose_arms_for_gun(root: Node) -> void:
 		f_r.rotation_degrees = Vector3(-25.0, 0.0, 0.0)
 	if f_l:
 		f_l.rotation_degrees = Vector3(-25.0, 0.0, 0.0)
+
+func set_team(new_team: int) -> void:
+	team = new_team
+	if is_instance_valid(body_model):
+		var team_col := Color("#e03c2c") if team == 0 else Color("#2c82e0")
+		ModelUtils.tint_meshes(body_model, team_col, 0.45, 0.5)
+	if is_instance_valid(name_label):
+		name_label.text = "[RED] %s" % nick if team == 0 else "[BLUE] %s" % nick
+		name_label.modulate = Color("#ff7060") if team == 0 else Color("#60b8ff")
 
 func apply_state(data: Dictionary) -> void:
 	target_pos = Vector3(float(data.get("x", position.x)), float(data.get("y", position.y)), float(data.get("z", position.z)))

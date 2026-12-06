@@ -224,6 +224,26 @@ wss.on('connection', (ws) => {
         });
         break;
       }
+
+      case 'team': {
+        const room = rooms.get(ws._roomId);
+        if (!room) return;
+        const p = room.players.get(cid);
+        if (!p) return;
+        const target = (msg.team === 0 || msg.team === 1) ? msg.team : (p.team === 0 ? 1 : 0);
+        let cnt = 0;
+        for (const op of room.players.values()) {
+          if (op.team === target) cnt++;
+        }
+        if (cnt >= MAX_PER_TEAM) {
+          send(ws, { t: 'err', msg: 'Seçilen takım dolu (4/4).' });
+          return;
+        }
+        p.team = target;
+        broadcastRoom(room, { t: 'team', id: cid, team: target });
+        broadcastLobby();
+        break;
+      }
     }
   });
 
