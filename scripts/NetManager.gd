@@ -10,7 +10,7 @@ signal player_left(id: String)
 signal player_state(data: Dictionary)
 signal remote_shoot(data: Dictionary)
 signal damage_received(from_id: String, dmg: float, src_pos: Vector3)
-signal score_updated(red: int, blue: int, killer: String, victim: String)
+signal score_updated(red: int, blue: int, killer: String, victim: String, killer_nick: String, victim_nick: String)
 
 var ws := WebSocketPeer.new()
 var connected := false
@@ -159,6 +159,13 @@ func _handle_msg(m: Dictionary) -> void:
 		"score":
 			var red := int(m.get("red", 0))
 			var blue := int(m.get("blue", 0))
-			score_updated.emit(red, blue, str(m.get("killer", "")), str(m.get("victim", "")))
+			score_updated.emit(
+				red,
+				blue,
+				str(m.get("killer", "")),
+				str(m.get("victim", "")),
+				str(m.get("killerNick", "")),
+				str(m.get("victimNick", ""))
+			)
 		"err":
 			connection_error.emit(str(m.get("msg", "Server error")))

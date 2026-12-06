@@ -208,6 +208,7 @@ wss.on('connection', (ws) => {
         const room = rooms.get(ws._roomId);
         if (!room) return;
         const killer = room.players.get(String(msg.killer));
+        const victim = room.players.get(cid);
         if (killer) {
           if (killer.team === 0) room.scores.red++;
           else room.scores.blue++;
@@ -218,6 +219,8 @@ wss.on('connection', (ws) => {
           blue: room.scores.blue,
           killer: msg.killer,
           victim: cid,
+          killerNick: killer ? killer.nick : 'Unknown',
+          victimNick: victim ? victim.nick : 'Unknown',
         });
         break;
       }

@@ -33,6 +33,7 @@ var nade_lbl: Label
 var banner_box: PanelContainer
 var banner_title: Label
 var banner_sub: Label
+var kill_feed_box: VBoxContainer
 var menu_best_lbl: Label
 
 # Custom draw overlay (crosshair, radar, damage arcs, hurt flash)
@@ -157,6 +158,10 @@ func _build_hud() -> void:
 	scrap_lbl.add_theme_font_size_override("font_size", 15)
 	scrap_lbl.add_theme_color_override("font_color", Color("#ff9f38"))
 	tr.add_child(scrap_lbl)
+
+	kill_feed_box = VBoxContainer.new()
+	kill_feed_box.add_theme_constant_override("separation", 4)
+	tr.add_child(kill_feed_box)
 
 	# Bottom-left: Health & Armor
 	var bl := VBoxContainer.new()
@@ -762,6 +767,22 @@ func show_banner(title: String, sub: String, dur: float = 2.4) -> void:
 	banner_sub.text = sub
 	banner_box.visible = true
 	_banner_t = dur
+
+func add_kill_feed(killer_nick: String, victim_nick: String) -> void:
+	if not is_instance_valid(kill_feed_box):
+		return
+	var lbl := Label.new()
+	lbl.text = "%s  ✖  %s" % [killer_nick, victim_nick]
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", Color("#ffd15c"))
+	kill_feed_box.add_child(lbl)
+	if kill_feed_box.get_child_count() > 5:
+		kill_feed_box.get_child(0).queue_free()
+	var tw := lbl.create_tween()
+	tw.tween_interval(4.5)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(lbl.queue_free)
 
 func trigger_hit(weak: bool) -> void:
 	_hit_mark = 0.14

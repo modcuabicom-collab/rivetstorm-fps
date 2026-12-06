@@ -434,5 +434,12 @@ func _on_online_damage_received(from_id: String, dmg: float, src_pos: Vector3) -
 	last_attacker = from_id
 	player.take_damage(dmg, src_pos)
 
-func _on_online_score_updated(red: int, blue: int, _killer: String, _victim: String) -> void:
+func _on_online_score_updated(red: int, blue: int, killer: String, victim: String, killer_nick: String, victim_nick: String) -> void:
 	hud.online_scores = {"red": red, "blue": blue}
+	var kn := killer_nick if not killer_nick.is_empty() else killer
+	var vn := victim_nick if not victim_nick.is_empty() else victim
+	hud.add_kill_feed(kn, vn)
+	if killer == NetManager.my_id:
+		hud.show_banner("ÖLDÜRDÜN!", "%s elendi" % vn, 1.8)
+	elif victim == NetManager.my_id:
+		hud.show_banner("ELENDİN", "%s tarafından vuruldun (3s)" % kn, 2.5)
