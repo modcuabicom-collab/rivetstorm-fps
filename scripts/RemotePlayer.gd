@@ -24,12 +24,13 @@ func setup(info: Dictionary) -> void:
 	model.rotation_degrees.y = 180.0
 	var team_col := Color("#e03c2c") if team == 0 else Color("#2c82e0")
 	ModelUtils.tint_meshes(model, team_col, 0.45, 0.5)
+	_pose_arms_for_gun(model)
 	add_child(model)
 
-	# HAIL-9 LMG in the remote player's hands
-	var gun := ModelUtils.fit_glb("res://assets/models/belt-fed-machine-gun.glb", Vector3(0.24, 0.28, 0.95), true)
+	# HAIL-9 LMG clearly held in front of the robot's raised arms
+	var gun := ModelUtils.fit_glb("res://assets/models/belt-fed-machine-gun.glb", Vector3(0.24, 0.34, 1.15), false)
 	gun.rotation_degrees = Vector3(0.0, 180.0, 0.0)
-	gun.position = Vector3(0.28, 1.24, -0.32)
+	gun.position = Vector3(0.22, 1.15, -0.52)
 	add_child(gun)
 
 	name_label = Label3D.new()
@@ -68,6 +69,20 @@ func setup(info: Dictionary) -> void:
 	wcs.position = Vector3(0, 1.72, 0)
 	head_area.add_child(wcs)
 	add_child(head_area)
+
+func _pose_arms_for_gun(root: Node) -> void:
+	var u_r := root.find_child("Upper_Arm_R", true, false) as Node3D
+	var u_l := root.find_child("Upper_Arm_L", true, false) as Node3D
+	var f_r := root.find_child("Forearm_R", true, false) as Node3D
+	var f_l := root.find_child("Forearm_L", true, false) as Node3D
+	if u_r:
+		u_r.rotation_degrees = Vector3(-60.0, 12.0, 0.0)
+	if u_l:
+		u_l.rotation_degrees = Vector3(-62.0, -28.0, 0.0)
+	if f_r:
+		f_r.rotation_degrees = Vector3(-25.0, 0.0, 0.0)
+	if f_l:
+		f_l.rotation_degrees = Vector3(-25.0, 0.0, 0.0)
 
 func apply_state(data: Dictionary) -> void:
 	target_pos = Vector3(float(data.get("x", position.x)), float(data.get("y", position.y)), float(data.get("z", position.z)))
