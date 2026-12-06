@@ -19,7 +19,7 @@ var save := {
 	"best": {"wave": 0, "score": 0},
 	"stats": {"runs": 0, "kills": 0, "shots": 0, "hits": 0, "heads": 0, "time": 0.0, "brutes": 0},
 	"settings": {"quality": 2, "volume": 0.7, "muted": false, "sens": 1.0, "invert": false, "fov": 78.0},
-	"servers": ["ws://localhost:8080"]
+	"servers": ["wss://rivetstorm-fps.onrender.com", "ws://localhost:8080"]
 }
 
 var run := {}

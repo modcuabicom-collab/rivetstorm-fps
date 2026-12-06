@@ -18,7 +18,7 @@ var connecting := false
 var my_id := ""
 var my_team := 0
 var current_room := ""
-var server_url := "ws://localhost:8080"
+var server_url := "wss://rivetstorm-fps.onrender.com"
 var my_nick := "Soldier"
 
 var _state_timer := 0.0
